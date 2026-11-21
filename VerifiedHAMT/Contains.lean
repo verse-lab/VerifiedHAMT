@@ -54,6 +54,7 @@ theorem containsNode_entries [BEq α] (es : Array (Entry α β (Node α β)))
         | .ref child => containsNode child (nextHash hash) key
       else false := by
   rw [containsNode]
+  dsimp only
   split
   · split <;> simp_all
   · rfl
