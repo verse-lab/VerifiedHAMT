@@ -45,7 +45,7 @@ def inspect(root, output, helper, stem, lean):
     selected, timers, hot, loops, cached, sized = [], [], [], [], [], []
     prefixes = (
         "lp_VerifiedHAMT_Lean_PersistentHashMap_insertAux___at",
-        "lp_VerifiedHAMT_VerifiedHAMT_insertNodeCached___at",
+        "lp_VerifiedHAMT_VerifiedHAMT_insertNode___at",
         "lp_VerifiedHAMT_VerifiedHAMT_insertSizedRaw___at",
         "lp_VerifiedHAMT_VerifiedHAMT_insertSizedNoExpand___at",
     ) if inserting else (
@@ -65,7 +65,7 @@ def inspect(root, output, helper, stem, lean):
                      "___redArg(" in body.splitlines()[0])
         if traversal:
             hot.append(name)
-            if name.startswith(("lp_VerifiedHAMT_VerifiedHAMT_insertNodeCached___at",
+            if name.startswith(("lp_VerifiedHAMT_VerifiedHAMT_insertNode___at",
                                 "lp_VerifiedHAMT_VerifiedHAMT_insertSizedRaw___at",
                                 "lp_VerifiedHAMT_VerifiedHAMT_insertSizedNoExpand___at")):
                 if "lean_apply_" in body or "lean_alloc_closure" in body:

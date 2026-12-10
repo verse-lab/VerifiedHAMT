@@ -39,19 +39,19 @@ def main():
                 raise RuntimeError(f"Incorrect C timer order: {name}")
             timers.append(name)
         traversal = (name.startswith("lp_VerifiedHAMT_Lean_PersistentHashMap_insertAux___at") or
-                     name.startswith("lp_VerifiedHAMT_VerifiedHAMT_insertNodeCached___at"))
+                     name.startswith("lp_VerifiedHAMT_VerifiedHAMT_insertNode___at"))
         traversal = traversal and "___redArg(" in body.splitlines()[0] and "lean_obj_tag" in body
         if traversal:
             hot.append(name)
-            if "VerifiedHAMT_insertNodeCached___at" in name:
+            if "VerifiedHAMT_insertNode___at" in name:
                 if "lean_apply_" in body or "lean_alloc_closure" in body:
                     raise RuntimeError(f"Indirect call or closure remains in cached traversal: {name}")
                 cached_checks.append(name)
         auxiliary = name.startswith((
             "lp_VerifiedHAMT_Lean_PersistentHashMap_insertAtCollisionNodeAux___at",
-            "lp_VerifiedHAMT_VerifiedHAMT_insertCollision___at",
+            "lp_VerifiedHAMT_VerifiedHAMT_insertCollisionAux___at",
             "lp_VerifiedHAMT_VerifiedHAMT_insertNoExpand___at",
-            "lp_VerifiedHAMT_VerifiedHAMT_rebuildCached___at",
+            "lp_VerifiedHAMT_VerifiedHAMT_rebuild___at",
         )) and "___redArg(" in body.splitlines()[0]
         if auxiliary:
             helpers.append(name)

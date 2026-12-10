@@ -30,13 +30,6 @@ def c_functions(source):
                 break
 
 
-def ir_body(ir, name):
-    match = re.search(r"^def " + re.escape(name) + r" .*?(?=^def |\Z)", ir, re.M | re.S)
-    if match is None:
-        raise RuntimeError(f"Missing IR: {name}")
-    return match[0].strip()
-
-
 def redact_paths(text, root):
     """Remove local repository and home paths from saved compiler evidence."""
     return text.replace(str(root), "<repo>").replace(str(Path.home()), "<home>")
@@ -53,12 +46,6 @@ def main():
     lean_version = subprocess.check_output(["lake", "env", "lean", "--version"], cwd=root, text=True).strip()
     ir = subprocess.check_output(["lake", "env", "lean", "Benchmarks/InspectIR.lean"], cwd=root, text=True)
     (output / "contains.ir.txt").write_text(ir)
-
-    native_scan = "Lean.PersistentHashMap.containsAtAux._redArg"
-    total_scan = "VerifiedHAMT.containsAt._redArg"
-    scan_equal = ir_body(ir, native_scan).replace(native_scan, "SCAN") == ir_body(ir, total_scan).replace(total_scan, "SCAN")
-    if not scan_equal:
-        raise RuntimeError("Collision scan IR changed; review before claiming identical IR")
 
     c_path = root / ".lake/build/ir/Benchmarks/Contains.c"
     c_source = c_path.read_text()
@@ -94,8 +81,6 @@ def main():
     assembly = assembly_path.read_text()
     asm_selected = []
     asm_timers = []
-    nat_scans = []
-    nat_scan_equal = None
     # Python may be running under Rosetta while Lean generates native ARM64.
     if platform.system() == "Darwin" and "arm64-apple" in lean_version:
         for name, _ in selected:
@@ -112,12 +97,6 @@ def main():
                     raise RuntimeError(f"Unexpected assembly timer ordering: {name}")
                 asm_timers.append(name)
             asm_selected.append(body)
-            if "runNat_spec" in name and ("containsAtAux___at" in name or "containsAt___at" in name):
-                normalized = "\n".join(line.split(";", 1)[0].strip() for line in body.splitlines()[1:])
-                nat_scans.append(re.sub(r"LBB\d+_", "LBB_", normalized))
-        nat_scan_equal = len(nat_scans) == 2 and nat_scans[0] == nat_scans[1]
-        if not nat_scan_equal:
-            raise RuntimeError("Nat collision scan assembly changed; review before claiming identical instructions")
         (output / "contains.arm64.txt").write_text(redact_paths(
             "; Same Lake clang flags, replacing -c with -S. Selected functions.\n\n" +
             "\n\n".join(asm_selected) + "\n", root))
@@ -128,14 +107,12 @@ def main():
                           ("VerifiedHAMT/Basic.lean", "VerifiedHAMT/Contains.lean", "Benchmarks/Contains.lean")},
         "generated_c_sha256": hashlib.sha256(c_path.read_bytes()).hexdigest(),
         "assembly_command": [redact_paths(arg, root) for arg in compile_args],
-        "collision_scan_ir_identical_modulo_name": scan_equal,
-        "nat_collision_scan_arm64_identical_modulo_labels": nat_scan_equal,
         "c_timer_order_checked": timers,
         "arm64_timer_order_checked": asm_timers,
     }
     (output / "compiler.json").write_text(json.dumps(metadata, indent=2) + "\n")
     print(f"Saved IR, C, compiler metadata, and local assembly to {output}")
-    print(f"Collision scan IR matches modulo name; checked {len(timers)} C / {len(asm_timers)} ARM64 timer functions.")
+    print(f"Checked {len(timers)} C / {len(asm_timers)} ARM64 timer functions.")
 
 
 if __name__ == "__main__":

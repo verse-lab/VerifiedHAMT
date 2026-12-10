@@ -24,9 +24,10 @@ def findCollisionAux [BEq α] (keys : Array α) (vals : Array β)
   else none
 termination_by keys.size - i
 
--- NOTE: Keep `@&`: on Lean v4.32.0, automatic borrow inference alone leaves
--- extra node/array reference counting in the Nat specialization. The annotation
--- enables borrowed traversal without affecting the logical definition or proofs.
+-- NOTE: Keep `@&`: on Lean v4.36.0, automatic borrow inference
+-- alone leaves extra node/array reference counting in the Nat specialization.
+-- The annotation enables borrowed traversal without affecting the logical
+-- definition or proofs.
 /-- Hash-directed traversal with structural termination. Short malformed entries
 arrays return `none`; collision value indices are justified by equal array sizes. -/
 def findNode [BEq α] (node : @& Node α β) (hash : USize) (key : α) : Option β :=

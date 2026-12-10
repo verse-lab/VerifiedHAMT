@@ -10,7 +10,7 @@ run_meta do
       ``VerifiedHAMT.Set.insert, ``VerifiedHAMT.Set.contains, ``VerifiedHAMT.Set.toRaw,
       ``VerifiedHAMT.Map.insert, ``VerifiedHAMT.Map.contains,
       ``Lean.PersistentHashMap.containsAux, ``VerifiedHAMT.containsNode,
-      ``Lean.PersistentHashMap.insertAux, ``VerifiedHAMT.insertNodeCached,
+      ``Lean.PersistentHashMap.insertAux, ``VerifiedHAMT.insertNode,
       ``VerifiedHAMT.containsThenInsertImpl, ``VerifiedHAMT.insertSizedRaw,
       ``VerifiedHAMT.insertSizedNoExpand] do
     if (IR.findEnvDecl env name).isNone then

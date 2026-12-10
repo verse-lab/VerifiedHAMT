@@ -13,7 +13,7 @@ its proof fields are erased. `Set` delegates every operation to its underlying
 insertion and query serve only as test oracles.
 
 `VerifiedHAMTTests/MapIR.lean` and `VerifiedHAMTTests/SetIR.lean` check this as part
-of `lake test`. On Lean v4.32.0, the bundled `Nat` insertion, membership, `find?`, and `findD` compile to
+of `lake test`. On the toolchain pinned in [`lean-toolchain`](../lean-toolchain), the bundled `Nat` insertion, membership, `find?`, and `findD` compile to
 the same IR signatures and bodies, including ownership annotations, as direct
 calls of the verified operations on `SizedRaw`, ignoring only declaration names.
 These entry points therefore do no proof computation and no work beyond
@@ -33,14 +33,15 @@ short malformed arrays. Bounds and termination proofs are erased.
 `Benchmarks/inspect_find.py` checks generated C timer ordering and direct lookup
 calls in the specialized Nat/Name query loops.
 
-On Lean v4.32.0 and macOS ARM64, 22 lookup workloads ran in three processes,
+On Lean v4.36.0 and macOS ARM64, 22 lookup workloads ran in three processes,
 with nine samples per workload per process and 20 ms target batches. The
 equal-weight geometric mean of median paired verified/native time ratios was
-**1.005×** (**1.000×** excluding empty maps); verified/`Std.HashMap` was
-**1.463×**. Native and verified HAMT queries shared a tree; `Std.HashMap` used
-its own representation. These figures describe warmed lookup costs on this
-machine. Samples are in `Benchmarks/results/find.json`; reproduction commands
-are in [Benchmarks/README.md](../Benchmarks/README.md).
+**0.996×** (**0.991×** excluding empty maps); verified/`Std.HashMap` was
+**1.563×**. The Lean v4.32.0 run measured 1.005×, 1.000×, and 1.463×. Native
+and verified HAMT queries shared a tree; `Std.HashMap` used its own
+representation. These figures describe warmed lookup costs on this machine.
+Samples are in `Benchmarks/results/find.json`; reproduction commands are in
+[Benchmarks/README.md](../Benchmarks/README.md).
 
 ## Insertion traversal
 
@@ -103,8 +104,8 @@ simple and preserves the bundled API's definitional equalities.
 
 ### Inspiration from `Std.TreeMap`
 
-In Lean v4.32.0, `Std.TreeMap` wraps `Std.DTreeMap`. Its internal
-[`Impl.insert` and `Impl.containsThenInsert`](https://github.com/leanprover/lean4/blob/8c9756b28d64dab099da31a4c09229a9e6a2ef35/src/Std/Data/DTreeMap/Internal/Operations.lean#L327-L365)
+In Lean's standard library, `Std.TreeMap` wraps `Std.DTreeMap`. Its internal
+[`Impl.insert` and `Impl.containsThenInsert`](https://github.com/leanprover/lean4/blob/611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9/src/Std/Data/DTreeMap/Internal/Operations.lean#L327-L365)
 return updated trees with cached sizes and erased proofs. `containsThenInsert`
 saves the old size, inserts, and compares the two sizes, building the Boolean at
 the outer boundary instead of passing a `Bool × Tree` result through every level.

@@ -85,8 +85,8 @@ are saved to `Benchmarks/results/find.json`. See the
 [inspect.py](inspect.py), [inspect_insert.py](inspect_insert.py), and
 [inspect_set.py](inspect_set.py) inspect imported Lean IR, generated C, and the
 actual benchmark specializations. They check clock/batch ordering and retain
-traversal code for review. Insertion inspection checks the cached traversal for
-closure allocation and indirect calls; set inspection also checks the sized
+traversal code for review. Insertion inspection checks the verified traversal
+(`insertNode`) for closure allocation and indirect calls; set inspection also checks the sized
 traversal's container and entries-node reuse, the absence of a separate membership
 lookup, and that varying insertion rounds remain in the loop. The set inspector reruns
 [VerifiedHAMTTests/SetIR.lean](../VerifiedHAMTTests/SetIR.lean) to compare wrapper and raw verified entry

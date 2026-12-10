@@ -2,8 +2,8 @@
 
 Verified membership queries, value lookup, and insertion for Lean's native hash array mapped
 trie, `Lean.PersistentHashMap`, with bundled map and set APIs whose theorems need
-no invariant hypotheses. Targets Lean **v4.32.0**; no external packages are
-required.
+no invariant hypotheses. Targets the Lean version pinned in
+[`lean-toolchain`](lean-toolchain); no external packages are required.
 
 ## Usage
 

@@ -37,7 +37,8 @@ inductive IsCollisionNode : Node α → Prop where
 abbrev CollisionNode (α : Type u) := { n : Node α // IsCollisionNode n }
 
 -- Keep this call boundary: inlining can sink the old keys.size read past
--- collision insertion, retaining the old array and forcing a copy (Lean 4.32).
+-- collision insertion, retaining the old array and forcing a copy (checked on
+-- Lean 4.36).
 @[noinline] def getCollisionNodeSize : CollisionNode α → Nat
   | ⟨.collision keys, _⟩ => keys.size
   | ⟨.entries _, h⟩ => nomatch h

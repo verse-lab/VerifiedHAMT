@@ -9,7 +9,7 @@ run_meta do
   let env ← getEnv
   for name in [``Lean.PersistentHashMap.contains,
       ``Lean.PersistentHashMap.containsAux, ``Lean.PersistentHashMap.containsAtAux,
-      ``VerifiedHAMT.contains, ``VerifiedHAMT.containsNode, ``VerifiedHAMT.containsAt,
+      ``VerifiedHAMT.contains, ``VerifiedHAMT.containsNode,
       ``VerifiedHAMT.slot, ``VerifiedHAMT.nextHash] do
     if (IR.findEnvDecl env name).isNone then
       throwError "No compiler IR found for {name}"

@@ -146,8 +146,8 @@ FFI is confined to the benchmark executable.
 
 The inspection script saves `keys-only.ir.txt`, `keys-only.c.txt`, `benchmark.s`,
 and `compiler.json` under `Benchmarks/results/without-vals-ir/`. It checks the
-generic implementation and the actual timed Nat/Name specializations. On the
-pinned Lean 4.32.0 toolchain:
+generic implementation and the actual timed Nat/Name specializations. The last
+recorded run, on Lean 4.36.0, found:
 
 - Wrapper/raw IR is identical for insertion, lookup, and size. The bundled
   routing, uniqueness, and count proofs add no runtime fields or wrapper work.
@@ -186,35 +186,40 @@ a Lean upgrade. The assembly checks currently cover macOS ARM64.
 
 ## Recorded results
 
-The recorded run used Lean 4.32.0 Release and a native ARM64 benchmark
+The recorded run used Lean 4.36.0 Release and a native ARM64 benchmark
 executable. Three processes with ten samples each produced 1,200 validated
 five-backend samples. Source and
 binary hashes, plus the inspected benchmark C hash, are saved in the report.
-These measurements precede the inlining follow-up below.
+The run used the final source, including the `@[noinline]` boundary from the
+inlining follow-up below.
 
 Elapsed-time ratios, public keys-only set divided by each baseline:
 
 | Baseline | Insertion, 18 workloads | Lookup, 22 workloads |
 | --- | ---: | ---: |
-| Native `PersistentHashSet` | 0.982 | 0.874 |
-| Unsized unit-valued raw map | 0.970 | 0.998 |
-| Bundled `VerifiedHAMT.Set` | **0.915** | **0.999** |
-| Unsized keys-only raw tree | 1.058 | 1.000 |
+| Native `PersistentHashSet` | 0.997 | 0.894 |
+| Unsized unit-valued raw map | 0.994 | 0.978 |
+| Bundled `VerifiedHAMT.Set` | **0.916** | **0.985** |
+| Unsized keys-only raw tree | 1.093 | 0.996 |
 
-Relative to the comparable public `Set`, insertion took 8.5% less time in the
-geometric mean; the individual process aggregates were 0.914–0.917. Lookup
-was essentially unchanged (0.998–0.999). Maintaining cached size costs about
-5.8% insertion time relative to the unsized keys-only tree, with unchanged
-lookup time.
+Relative to the comparable public `Set`, insertion took 8.4% less time in the
+geometric mean; the individual process aggregates were 0.914–0.918. Lookup
+took 1.5% less time (0.983–0.989). Maintaining cached size costs about 9.3%
+insertion time relative to the unsized keys-only tree (1.092–1.096), with
+essentially unchanged lookup time. The Lean 4.32.0 run measured 0.915 and
+0.999 against `Set`, and a 5.8% cached-size cost.
 
 There are individual regressions. For 128 constant-hash keys, lookup ratios
-against `Set` were 1.086, 1.058, and 1.024 at 0%, 50%, and 100% hit rates.
-The all-miss regression occurred in all three processes (1.084–1.087).
-Name all-hit lookup was 1.020. Thus the results support lower memory use and
-competitive overall performance, but do not establish no performance loss
-for every workload.
+against `Set` were 1.033, 1.026, and 1.017 at 0%, 50%, and 100% hit rates.
+The all-miss and all-hit ratios exceeded one in all three processes
+(1.005–1.066 and 1.009–1.020); the 50% ratio did so in one process. Name
+all-hit lookup, which regressed on Lean 4.32.0 (1.020), measured 0.927. No
+insertion workload was slower than `Set`. Thus the results support lower
+memory use and competitive overall performance, but do not establish no
+performance loss for every workload.
 
-Reachable structural storage, including the cached-size carriers on both sides:
+Reachable structural storage, including the cached-size carriers on both sides,
+is identical to the Lean 4.32.0 run:
 
 | Workload | `Set` bytes | Keys-only bytes | Reduction |
 | --- | ---: | ---: | ---: |
@@ -239,7 +244,7 @@ allocator overhead as described above.
 
 ## Inlining follow-up
 
-On the same Lean 4.32.0 toolchain, adding `@[inline]` to both
+On Lean 4.32.0, adding `@[inline]` to both
 `getCollisionNodeSize` and `mkCollisionNode` removes their calls from generated
 insertion code, but increases insertion time by 6.0% in the geometric mean.
 The 128-key constant-hash build and duplicate-insertion workloads regress by
@@ -274,6 +279,10 @@ benchmark specializations. `getCollisionNodeSize` therefore has an explicit
 `@[noinline]` boundary. The inspection script now checks that the old size read
 precedes collision insertion and that no old-array alias is retained across
 the call. The new check accepts the baseline and rejects the regressing code.
+On Lean 4.36.0, inlining only the size accessor again moves the old size read
+past collision insertion in both generic sized workers and all four Nat/Name
+specializations, and the check rejects the build. The timing comparisons in
+this section were not repeated on 4.36.0.
 
 `mkEmptyEntries` and `mkEmptyEntriesArray` are shared closed values. Their
 remaining calls in the generated benchmark C occur in initialization helpers,

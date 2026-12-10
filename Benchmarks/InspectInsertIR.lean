@@ -11,9 +11,8 @@ run_meta do
   for name in [``Lean.PersistentHashMap.insertAux,
       ``Lean.PersistentHashMap.insertAtCollisionNodeAux,
       ``VerifiedHAMT.insert, ``VerifiedHAMT.insertNode, ``VerifiedHAMT.insertNoExpand,
-      ``VerifiedHAMT.insertAt, ``VerifiedHAMT.insertEntries, ``VerifiedHAMT.rebuild,
-      ``VerifiedHAMT.insertNodeCached, ``VerifiedHAMT.insertCollisionAux,
-      ``VerifiedHAMT.insertEntriesCached, ``VerifiedHAMT.rebuildCached] do
+      ``VerifiedHAMT.insertEntries, ``VerifiedHAMT.rebuild,
+      ``VerifiedHAMT.insertCollisionAux] do
     if (IR.findEnvDecl env name).isNone then
       throwError "No compiler IR found for {name}"
     for candidate in [name, name ++ `_redArg] do
