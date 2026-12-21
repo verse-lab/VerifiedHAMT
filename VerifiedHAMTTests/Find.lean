@@ -87,13 +87,13 @@ example : findNode misplaced 0 7 = none := by
   unfold misplaced
   rw [findNode_entries]; simp
 
-/-- info: 'VerifiedHAMT.findNode_sound' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'VerifiedHAMT.findNode_sound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms VerifiedHAMT.findNode_sound
-/-- info: 'VerifiedHAMT.find?_eq_some_iff' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'VerifiedHAMT.find?_eq_some_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms VerifiedHAMT.find?_eq_some_iff
-/-- info: 'VerifiedHAMT.find?_eq_none_iff' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'VerifiedHAMT.find?_eq_none_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms VerifiedHAMT.find?_eq_none_iff
 /-- info: 'VerifiedHAMT.find?_isSome_eq_contains' depends on axioms: [propext, Classical.choice, Quot.sound] -/

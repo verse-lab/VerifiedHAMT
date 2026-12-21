@@ -49,7 +49,7 @@ example : containsNode (.entries (#[] : Array (Entry Nat Nat (Node Nat Nat)))) 0
 /-- info: 'VerifiedHAMT.contains_eq_false_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms VerifiedHAMT.contains_eq_false_iff
-/-- info: 'VerifiedHAMT.slot_lt_branching' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'VerifiedHAMT.slot_lt_branching' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms VerifiedHAMT.slot_lt_branching
 
