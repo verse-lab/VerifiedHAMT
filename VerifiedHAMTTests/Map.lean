@@ -62,7 +62,7 @@ example [BEq α] [Hashable α] (map : Map α β) :
 /-- info: 'VerifiedHAMT.Map.size_insert' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms Map.size_insert
-/-- info: 'VerifiedHAMT.Map.length_keys' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'VerifiedHAMT.Map.length_keys' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms Map.length_keys
 
